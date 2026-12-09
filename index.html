@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.googleusercontent.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/ https://fonts.googleapis.com https://fonts.gstatic.com; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B0A12">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kulta-aika">
+<title>Kulta-aika</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="grid-bg" aria-hidden="true"></div>
+<div class="glow" aria-hidden="true"></div>
+
+<!-- Kirjautuminen -->
+<section id="signin" class="signin" hidden>
+  <div class="signin-mark" aria-hidden="true">
+    <svg viewBox="0 0 120 120"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF3EA5"/><stop offset="1" stop-color="#F5C26B"/></linearGradient></defs>
+      <circle cx="60" cy="60" r="46" fill="none" stroke="#2C2540" stroke-width="8"/>
+      <circle cx="60" cy="60" r="46" fill="none" stroke="url(#g1)" stroke-width="8" stroke-linecap="round" stroke-dasharray="220 289" transform="rotate(-90 60 60)"/>
+      <circle cx="60" cy="60" r="34" fill="none" stroke="#FF3EA5" stroke-opacity=".25" stroke-width="1" stroke-dasharray="2 5"/>
+      <path d="M60 36v25l16 9" fill="none" stroke="#F7F2FA" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <h1 class="signin-title">Kulta-aika</h1>
+  <p class="signin-text">Kirjaa vuoro muutamassa sekunnissa. Tunnit päivittyvät Exceliin ja kuukauden PDF:ään.</p>
+  <div id="gsiButton" class="gsi-slot"></div>
+  <button id="demoBtn" class="btn-primary" type="button" hidden>Kokeile demotilassa</button>
+  <p id="signinMsg" class="signin-msg" role="alert"></p>
+  <p class="signin-foot">Henkilökohtainen työkalu. Vain sallittu Google-tili pääsee sisään.</p>
+</section>
+
+<!-- Kirjausnäkymä -->
+<main id="app" class="app" hidden>
+  <header class="top">
+    <div>
+      <span id="today" class="kicker"></span>
+      <h1 class="title" id="title">Kulta-aika</h1>
+    </div>
+    <button id="userBtn" class="user-pill" type="button" aria-haspopup="dialog">
+      <span id="userInitial" class="avatar"></span><span id="userName"></span>
+    </button>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <div id="viewShift" class="view">
+  <section id="saldoCard" class="card saldo" aria-live="polite"></section>
+
+  <section class="block">
+    <div class="block-head"><span class="label">Päivä</span></div>
+    <div class="day-row">
+      <label class="date-chip" id="dateChip">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>
+        <span id="dateLabel">Tänään</span>
+        <input id="date" type="date" aria-label="Päivämäärä">
+      </label>
+      <div id="dayInfo" class="day-info muted small"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="block-head"><span class="label">Kirjaus</span></div>
+    <div id="types" class="chips" role="radiogroup" aria-label="Kirjauksen tyyppi"></div>
+  </section>
+
+  <section class="block" id="timeBlock">
+    <div class="times">
+      <label class="time-box"><span class="label">Tulo</span><input id="start" type="time" step="300" aria-label="Tuloaika"></label>
+      <span class="time-sep" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      <label class="time-box"><span class="label">Lähtö</span><input id="end" type="time" step="300" aria-label="Lähtöaika"></label>
+    </div>
+    <div class="break-row">
+      <span class="label">Tauko</span>
+      <div id="breaks" class="chips" role="radiogroup" aria-label="Tauko"></div>
+      <input id="breakCustom" class="field mini" inputmode="decimal" maxlength="5" placeholder="h" aria-label="Tauko tunteina" hidden>
+    </div>
+  </section>
+
+  <section id="result" class="result" aria-live="polite"></section>
+
+  <input id="note" class="field" maxlength="200" placeholder="Huomio (valinnainen)" autocomplete="off">
+
+  <button id="save" class="save" type="button" disabled>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg>
+    <span id="saveLabel">Tallenna</span>
+  </button>
+
+  <section class="block">
+    <span class="label" id="dayListTitle">Päivän kirjaukset</span>
+    <div id="dayList" class="list"></div>
+  </section>
+  </div>
+
+  <!-- Työmatkat: kilometrit, päivärahat ja kulut -->
+  <div id="viewTrips" class="view" hidden>
+    <section id="tripCard" class="card saldo" aria-live="polite"></section>
+    <button id="newTrip" class="save" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Uusi työmatka</span>
+    </button>
+    <section class="block">
+      <span class="label" id="tripListTitle">Matkat</span>
+      <div id="tripList" class="list"></div>
+    </section>
+  </div>
+
+  <p class="foot muted small" id="foot"></p>
+
+  <nav class="tabbar" role="tablist" aria-label="Näkymä">
+    <button type="button" class="tab" role="tab" id="tabShift" aria-selected="true" aria-controls="viewShift">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 7v5l3 2"/></svg>Vuorot</button>
+    <button type="button" class="tab" role="tab" id="tabTrips" aria-selected="false" aria-controls="viewTrips">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14v-5l-2-5H7l-2 5zM5 12h14M7.5 17v2M16.5 17v2M7.5 14.5h.01M16.5 14.5h.01"/></svg>Matkat</button>
+  </nav>
+</main>
+
+<div id="sheetBack" class="sheet-back" hidden></div>
+<section id="sheet" class="sheet" role="dialog" aria-modal="true" hidden>
+  <div class="sheet-handle" aria-hidden="true"></div>
+  <div id="sheetBody"></div>
+</section>
+
+<div id="burst" class="burst" aria-hidden="true"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="config.js"></script>
+<script src="icons.js"></script>
+<script src="laskenta.js"></script>
+<script src="api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
