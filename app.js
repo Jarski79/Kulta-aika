@@ -217,7 +217,8 @@
   function draft(list, editId) {
     var f = S.form, out = { parts: [], msg: '', hours: 0, overnight: false };
     if (!S.lists) { out.msg = 'Ladataan…'; return out; }
-    if (f.date < minDate() || f.date > maxDate()) { out.msg = 'Päivä on sallitun välin ulkopuolella'; return out; }
+    if (f.date < minDate()) { var sd = L.parse(minDate()); out.msg = 'Seuranta alkaa ' + sd.getDate() + '.' + (sd.getMonth() + 1) + '.' + sd.getFullYear(); return out; }
+    if (f.date > maxDate()) { out.msg = 'Päivä on sallitun välin ulkopuolella'; return out; }
     var proj = f.project || WORK;
     var note = $('note').value.trim();
     if (!isTimed(proj)) {
@@ -300,8 +301,8 @@
     var weekEnd = L.addDays(S.week, 6);
     var todayDay = L.day(t, entriesOn(t, list), lists, t);
     var pct = shown.target > 0 ? Math.min(100, shown.hours / shown.target * 100) : (shown.hours > 0 ? 100 : 0);
-    var html = '<div class="saldo-head"><span class="label">Saldo · valmiit viikot</span><span class="muted small num">' + h1(Number(settings().weekHours) || dayHours() * 5) + ' h/vko</span></div>' +
-      '<div class="saldo-value' + (w.saldo < -0.04 ? ' minus' : '') + '">' + signed(w.saldo, true) + '<small>h</small></div>' +
+    var html = '<div class="saldo-head"><span class="label">Saldo · tähän päivään</span><span class="muted small num">' + h1(Number(settings().weekHours) || dayHours() * 5) + ' h/vko</span></div>' +
+      '<div class="saldo-value' + (w.live < -0.04 ? ' minus' : '') + '">' + signed(w.live, true) + '<small>h</small></div>' +
       '<div class="flow"><span>Tänään <b class="num">' + h2(todayDay.hours) + ' h</b></span>' +
       '<span>' + MONTHS[Number(S.form.date.slice(5, 7)) - 1] + ' <b class="num">' + h1(monthHours(list, S.form.date)) + ' h</b></span></div>';
     var prevOk = L.addDays(S.week, 6) >= minDate();

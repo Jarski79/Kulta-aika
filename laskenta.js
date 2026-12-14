@@ -137,14 +137,35 @@
       out.days[d] = x;
       if (d < start) continue;
       out.hours += x.hours;
-      if (x.weekday <= 5 && !x.holiday && x.type !== 'Loma' && x.type !== 'Sairas') out.target += paiva;
+      if (isTarget(x)) out.target += paiva;
     }
     out.hours = round(out.hours); out.target = round(out.target);
     out.saldo = round(out.hours - out.target);
     return out;
   }
 
-  /** Saldo valmiista viikoista (viikko päättynyt ennen tätä päivää) + kuluvan viikon tilanne. */
+  /** Kerryttääkö päivä tavoitetta: arkipäivä, ei arkipyhä, ei loma- tai sairauspäivä. */
+  function isTarget(x) { return x.weekday <= 5 && !x.holiday && x.type !== 'Loma' && x.type !== 'Sairas'; }
+
+  /**
+   * Juokseva saldo päivän `until` loppuun: tehdyt tunnit − tavoite päivä kerrallaan.
+   * Tämän päivän tavoite vähennetään vasta, kun päivälle on kirjaus, joten saldo ei notkahda aamulla.
+   * Päättyneillä viikoilla tulos on sama kuin viikkosaldojen summa.
+   */
+  function saldoAt(rows, lists, until, today, map) {
+    var s = lists.settings || {};
+    var paiva = Number(s.dayHours) || 7.5;
+    map = map || lajiMap(lists);
+    var saldo = Number(s.startBalance) || 0;
+    for (var d = s.start || until; d <= until; d = addDays(d, 1)) {
+      var x = day(d, rows[d], lists, today, map);
+      saldo += x.hours;
+      if (isTarget(x) && (d < today || x.count > 0)) saldo -= paiva;
+    }
+    return round(saldo);
+  }
+
+  /** Saldo: valmiit viikot (saldo), juokseva tähän päivään (live) ja kuluvan viikon tilanne. */
   function weekly(entries, lists, today) {
     var s = lists.settings || {};
     var map = lajiMap(lists);
@@ -153,7 +174,7 @@
     var ws = weekStart(s.start || today);
     var cur = weekStart(today);
     for (; ws < cur; ws = addDays(ws, 7)) saldo += week(ws, rows, lists, today, map).saldo;
-    return { saldo: round(saldo), current: week(cur, rows, lists, today, map) };
+    return { saldo: round(saldo), live: saldoAt(rows, lists, today, today, map), current: week(cur, rows, lists, today, map) };
   }
 
   // ------------------------------------------------------------------ työmatkat (Verohallinnon verovapaat korvaukset)
@@ -220,7 +241,7 @@
   }
 
   var api = {
-    week: week, weekly: weekly, rates: rates, tripHours: tripHours, perDiem: perDiem, trip: trip,
+    week: week, weekly: weekly, saldoAt: saldoAt, rates: rates, tripHours: tripHours, perDiem: perDiem, trip: trip,
     hours: hours, minutes: minutes, day: day, summary: summary, byDate: byDate,
     iso: iso, parse: parse, addDays: addDays, weekday: weekday, weekStart: weekStart, isoWeek: isoWeek, lajiOf: lajiOf, lajiMap: lajiMap
   };
